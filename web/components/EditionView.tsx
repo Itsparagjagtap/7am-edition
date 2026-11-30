@@ -75,7 +75,8 @@ export function EditionView({ initial, src, total, sectionCounts, examCount, typ
   const wantAll = section !== "all" || ctype !== "all" || searching || visible > PAGE;
   const { stories, complete, error } = useEditionStories(
     src, initial, initial.length > 0 && total !== undefined && initial.length >= total, wantAll);
-  const date = src.match(/(\d{4}-\d{2}-\d{2})\.json$/)?.[1] ?? null;
+  // src is "/api/edition?date=2026-11-30" (or a static "/editions/2026-11-30.json")
+  const date = src.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? null;
   const { result, status: sstatus } = useDaySearch(date, deferredQuery, paper, articleLimit);
 
   const hay = useMemo(() => new Map(stories.map((s) => [s.id, haystack(s)])), [stories]);
