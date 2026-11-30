@@ -4,7 +4,7 @@
 # The data is deployed straight to Vercel, not committed, so the repository stays small.
 #
 # One-time setup — repo Settings → Secrets and variables → Actions → New repository secret:
-#   VERCEL_TOKEN       vercel.com → Account Settings → Tokens → Create
+#   VERCEL_TOKEN       vercel.com → Account Settings → Tokens → Create (team scope is fine)
 #   VERCEL_ORG_ID      from web/.vercel/project.json after `npx vercel link` ("orgId")
 #   VERCEL_PROJECT_ID  from web/.vercel/project.json ("projectId")
 name: 7AM Edition
@@ -56,19 +56,13 @@ jobs:
       - name: Fetch all the news
         run: python -m pipeline.run --samples 0
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Build and deploy the website to Vercel
-        working-directory: web
-        run: |
-          npm ci
-          npx --yes vercel@latest pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-          npx --yes vercel@latest build --prod --token=${{ secrets.VERCEL_TOKEN }}
-          npx --yes vercel@latest deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+      # Uploads web/ (code + today's edition) and Vercel builds the site on its own servers.
+      # Uses Vercel's REST API, not the Vercel CLI: the CLI rejects the team-scoped tokens
+      # that Hobby accounts create ("Error: User not found").
+      - name: Publish the website on Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: python scripts/deploy_vercel.py
 
       # a tiny daily commit: lets you see which papers worked, and keeps GitHub's schedule active
       - name: Save today's source report

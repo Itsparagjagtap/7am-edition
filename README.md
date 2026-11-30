@@ -210,22 +210,32 @@ that worked, items found, stale items skipped and the errors.
   `Unregister-ScheduledTask -TaskName "7AM Edition*" -Confirm:$false`.
 - **Any OS, without Task Scheduler:** `python -m pipeline.scheduler` runs it every day at `RUN_HOUR` (7)
   in `TIMEZONE` (Asia/Kolkata).
-- **Free cloud:** `.github/workflows/daily.yml` runs at `30 1 * * *` UTC (07:00 IST). It installs the
-  pipeline, restores the cached model and LLM cache, runs `python -m pipeline.run`, and commits the new
-  edition JSON. To set it up, open repo Settings → Secrets and variables → Actions:
-  - secret `GEMINI_API_KEY` or `GROQ_API_KEY`
-  - variable `LLM_PROVIDER` = `gemini` | `groq` (leave unset for offline)
+- **Free cloud (your PC can be off):** `.github/workflows/daily.yml` runs at `0 1 * * *` UTC (06:30 IST).
+  It runs `python -m pipeline.run` with no LLM, then `python scripts/deploy_vercel.py` uploads `web/`
+  (code plus today's edition) to Vercel, which builds the site and serves it on the custom domain.
+  The edition files are deployed, not committed; only `source_report.csv` is committed each day.
+  The model, database and feed caches are kept between runs with `actions/cache`.
 
-  GitHub's scheduled runs can start a few minutes late. Use *Run workflow* to trigger one by hand.
+  GitHub's scheduled runs can start 10–30 minutes late. Use *Run workflow* to trigger one by hand.
 
 ## Deploy for free (GitHub + Vercel)
 
-1. Push this repo to GitHub, including `web/public/editions/`.
-2. On <https://vercel.com/new>, import the repo and set **Root Directory = `web`**. The framework is
-   auto-detected as Next.js; no environment variables are needed.
-3. Enable the workflow above. Every morning it commits a new edition, and Vercel redeploys automatically.
+1. Create a Vercel project for `web/`, for example with `npx vercel link` inside `web/`. The
+   framework is auto-detected as Next.js, and no environment variables are needed.
+2. Add the custom domain in the Vercel project settings, then add the DNS records Vercel shows
+   (A `@` plus CNAME `www`) at your domain registrar.
+3. In the GitHub repo, open Settings → Secrets and variables → Actions, and add three secrets:
+   - `VERCEL_TOKEN`: from vercel.com → Account Settings → Tokens. A team-scoped token works.
+   - `VERCEL_ORG_ID`: the team id (`orgId` in `web/.vercel/project.json`).
+   - `VERCEL_PROJECT_ID`: the project id (`projectId` in the same file).
+4. Run the workflow once by hand (Actions → 7AM Edition → Run workflow). After that it runs every morning.
 
-Total running cost: **₹0** on the free tiers of GitHub Actions, Vercel, and Gemini or Groq.
+`scripts/deploy_vercel.py` calls Vercel's REST API directly, using only the Python standard library.
+It does not use the Vercel CLI, because the CLI rejects team-scoped tokens with "User not found". To
+publish from your own PC, set the three variables above and run `python scripts/deploy_vercel.py`
+(add `--preview` for a test URL).
+
+Total running cost: **₹0** on the free tiers of GitHub Actions and Vercel.
 
 ---
 
