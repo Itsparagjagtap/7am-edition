@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Test Times - Top Stories</title>
+  <link>https://testtimes.example/</link>
+  <item>
+    <title>RBI keeps repo rate unchanged at 6.5%, raises growth forecast</title>
+    <link>https://testtimes.example/business/rbi-repo-rate-unchanged-123.cms?utm_source=rss&amp;utm_medium=feed</link>
+    <description><![CDATA[<p>The Reserve Bank of India held the repo rate at 6.5 per cent and raised its growth forecast.</p>]]></description>
+    <category>Business</category>
+    <pubDate>{AGO_2}</pubDate>
+  </item>
+  <item>
+    <title>RBI keeps repo rate unchanged at 6.5%, raises growth forecast</title>
+    <link>https://testtimes.example/business/rbi-repo-rate-unchanged-123.cms?utm_campaign=dup#comments</link>
+    <description>Duplicate entry of the same URL with different tracking parameters.</description>
+    <pubDate>{AGO_2}</pubDate>
+  </item>
+  <item>
+    <title>New tiger reserve notified in Maharashtra's Vidarbha region</title>
+    <link>https://testtimes.example/india/tiger-reserve-vidarbha-456.cms</link>
+    <description>Maharashtra notified its seventh tiger reserve to protect a wildlife corridor in Vidarbha.</description>
+    <pubDate>{AGO_3}</pubDate>
+  </item>
+  <item>
+    <title>Why India needs a sharper monsoon forecast</title>
+    <link>https://testtimes.example/opinion/columns/monsoon-forecast-789.cms</link>
+    <description>The author argues that better local monsoon forecasts would save crops and lives.</description>
+    <pubDate>{AGO_5}</pubDate>
+  </item>
+  <item>
+    <title>Horoscope today: lucky number and colour for Leo</title>
+    <link>https://testtimes.example/astrology/horoscope/leo-today-1.cms</link>
+    <description>Junk that must be filtered.</description>
+    <pubDate>{AGO_1}</pubDate>
+  </item>
+  <item>
+    <title>Old story from two days ago about a bridge opening</title>
+    <link>https://testtimes.example/city/old-bridge-story-1.cms</link>
+    <description>Too old for the 24-hour window.</description>
+    <pubDate>{AGO_40}</pubDate>
+  </item>
+</channel>
+</rss>

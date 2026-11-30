@@ -1,0 +1,35 @@
+# 7AM Edition pipeline — core requirements (Python 3.11+)
+#
+# Versions for Python < 3.13 are pinned to mature releases. Besides being reproducible,
+# these builds are trusted by Windows Smart App Control, which blocks some newer
+# unsigned binary wheels (torch, newer lxml/numpy/scikit-learn) on Windows 11 machines.
+
+feedparser>=6.0.11
+httpx>=0.27
+beautifulsoup4>=4.12
+python-dateutil>=2.9
+pydantic>=2.6
+python-dotenv>=1.0
+APScheduler>=3.10,<4
+tzdata>=2024.1
+pytest>=8.0
+Pillow>=10.0
+
+# Embeddings: paraphrase-multilingual-MiniLM-L12-v2.
+# Default runtime = the official ONNX export of the model via onnxruntime + tokenizers
+# (identical vectors to sentence-transformers, ~15 MB runtime instead of ~250 MB torch).
+# Install requirements-st.txt to use sentence-transformers/torch directly; it is picked
+# automatically when it imports.
+onnxruntime>=1.17
+tokenizers>=0.15
+
+numpy==1.26.4; python_version < "3.13"
+numpy>=2.1; python_version >= "3.13"
+scipy==1.13.1; python_version < "3.13"
+scipy>=1.14; python_version >= "3.13"
+scikit-learn==1.5.2; python_version < "3.13"
+scikit-learn>=1.5.2; python_version >= "3.13"
+lxml==5.2.2; python_version < "3.13"
+lxml>=5.3; python_version >= "3.13"
+trafilatura==1.12.2; python_version < "3.13"
+trafilatura>=2.0; python_version >= "3.13"

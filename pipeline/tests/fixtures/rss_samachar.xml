@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>टेस्ट समाचार</title>
+  <link>https://samachar.example/</link>
+  <item>
+    <title>आरबीआई ने रेपो दर 6.5% पर स्थिर रखी, विकास अनुमान बढ़ाया</title>
+    <link>https://samachar.example/business/rbi-repo-dar-sthir</link>
+    <description>भारतीय रिज़र्व बैंक ने रेपो दर में कोई बदलाव नहीं किया और विकास दर का अनुमान बढ़ाया।</description>
+    <pubDate>{AGO_2}</pubDate>
+  </item>
+  <item>
+    <title>महाराष्ट्र में नया बाघ अभयारण्य घोषित</title>
+    <link>https://samachar.example/desh/tiger-reserve-maharashtra</link>
+    <description>विदर्भ में वन्यजीव गलियारे की सुरक्षा के लिए नया बाघ अभयारण्य बनाया गया।</description>
+    <pubDate>{AGO_3}</pubDate>
+  </item>
+  <item>
+    <title>क्रिकेट: भारत ने दूसरा टी20 मैच जीता, सीरीज में बढ़त</title>
+    <link>https://samachar.example/sports/cricket/india-t20-win</link>
+    <description>भारत ने रोमांचक मुकाबले में जीत दर्ज की।</description>
+    <pubDate>{AGO_2}</pubDate>
+  </item>
+</channel>
+</rss>

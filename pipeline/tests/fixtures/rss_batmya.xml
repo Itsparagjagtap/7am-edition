@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>टेस्ट बातम्या</title>
+  <link>https://www.batmya.example/</link>
+  <item>
+    <title>रिझर्व्ह बँकेने रेपो दर ६.५ टक्क्यांवर कायम ठेवला</title>
+    <link>https://www.batmya.example/arthvyavastha/rbi-repo-rate</link>
+    <description>रिझर्व्ह बँकेच्या पतधोरण समितीने रेपो दरात कोणताही बदल केला नाही.</description>
+    <pubDate>{AGO_2}</pubDate>
+  </item>
+  <item>
+    <title>विदर्भात नवीन व्याघ्र प्रकल्प जाहीर</title>
+    <link>https://www.batmya.example/maharashtra/tiger-reserve-vidarbha</link>
+    <description>राज्य सरकारने विदर्भातील जंगलांसाठी नवीन व्याघ्र प्रकल्प जाहीर केला.</description>
+    <pubDate>{AGO_3}</pubDate>
+  </item>
+  <item>
+    <title>पुण्यात मेट्रोच्या नव्या मार्गाचे काम सुरू</title>
+    <link>https://www.batmya.example/pune/metro-line</link>
+    <description>पुणे मेट्रोच्या नव्या मार्गिकेचे काम सुरू झाले.</description>
+    <pubDate>{AGO_5}</pubDate>
+  </item>
+</channel>
+</rss>

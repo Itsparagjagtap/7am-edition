@@ -1,0 +1,84 @@
+# Runs every morning on GitHub's servers (your PC can be off):
+#   1. fetch all the news (python -m pipeline.run, no LLM)
+#   2. build the website with the fresh data and deploy it to Vercel
+# The data is deployed straight to Vercel, not committed, so the repository stays small.
+#
+# One-time setup — repo Settings → Secrets and variables → Actions → New repository secret:
+#   VERCEL_TOKEN       vercel.com → Account Settings → Tokens → Create
+#   VERCEL_ORG_ID      from web/.vercel/project.json after `npx vercel link` ("orgId")
+#   VERCEL_PROJECT_ID  from web/.vercel/project.json ("projectId")
+name: 7AM Edition
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC = 06:30 IST → takes ~20 min, so the edition is live by 7 AM
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seven-am-edition
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LLM_PROVIDER: none
+      PYTHONIOENCODING: utf-8
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install the news script
+        run: pip install -r requirements.txt
+
+      # language model (~470 MB), the day's articles + their embeddings, feed caches: kept between runs
+      - name: Restore model + caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/models
+            data/7am_edition.db
+            data/feed_cache.json
+          key: 7am-edition-data-${{ github.run_id }}
+          restore-keys: 7am-edition-data-
+
+      - name: Fetch all the news
+        run: python -m pipeline.run --samples 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build and deploy the website to Vercel
+        working-directory: web
+        run: |
+          npm ci
+          npx --yes vercel@latest pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+          npx --yes vercel@latest build --prod --token=${{ secrets.VERCEL_TOKEN }}
+          npx --yes vercel@latest deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # a tiny daily commit: lets you see which papers worked, and keeps GitHub's schedule active
+      - name: Save today's source report
+        run: |
+          git config user.name "7am-edition-bot"
+          git config user.email "7am-edition-bot@users.noreply.github.com"
+          git add source_report.csv
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Source report $(TZ=Asia/Kolkata date '+%F')"
+            git push
+          fi

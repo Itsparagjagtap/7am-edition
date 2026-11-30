@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Design tokens: calm newsprint palette (light default, dark toggle) ---- */
+:root {
+  --bg: #f7f6f2;
+  --card: #ffffff;
+  --chip: #f0eee8;
+  --line: #e4e1d9;
+  --line-strong: #cfcbc0;
+  --ink: #17191c;
+  --muted: #4f5257;
+  --faint: #66696f;
+  --accent: #1d4ed8;
+  --exam: #d97706;
+  --exam-soft: #fff6e0;
+  --exam-ink: #8a4b05;
+}
+.dark {
+  --bg: #0f1012;
+  --card: #17191c;
+  --chip: #23262b;
+  --line: #2a2d33;
+  --line-strong: #3a3e45;
+  --ink: #ecebe6;
+  --muted: #bdbbb4;
+  --faint: #9a988f;
+  --accent: #8fb0ff;
+  --exam: #f2b544;
+  --exam-soft: #2c2210;
+  --exam-ink: #f6c76a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-chip: var(--chip);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-exam: var(--exam);
+  --color-exam-soft: var(--exam-soft);
+  --color-exam-ink: var(--exam-ink);
+  --font-sans: var(--font-noto-sans), var(--font-noto-deva), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-serif: var(--font-noto-serif), var(--font-noto-deva), Georgia, "Times New Roman", serif;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* ---- Language switching without re-render: <html data-lang> shows one variant ---- */
+html[data-lang="en"] [data-l]:not([data-l="en"]),
+html[data-lang="hi"] [data-l]:not([data-l="hi"]),
+html[data-lang="mr"] [data-l]:not([data-l="mr"]) {
+  display: none !important;
+}
+html[data-lang="en"] .lang-btn[data-toggle="en"],
+html[data-lang="hi"] .lang-btn[data-toggle="hi"],
+html[data-lang="mr"] .lang-btn[data-toggle="mr"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---- Devanagari needs a little more vertical room ---- */
+.summary :lang(hi),
+.summary :lang(mr) {
+  line-height: 1.72;
+}
+.headline :lang(hi),
+.headline :lang(mr) {
+  line-height: 1.5;
+}
+
+/* Long lists: let the browser skip rendering off-screen cards (big win on cheap phones). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+dialog[open] {
+  animation: sheet-in 0.18s ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}

@@ -1,0 +1,4 @@
+# Optional: run the embedding model through sentence-transformers + torch instead of ONNX.
+# Produces the same vectors; only useful if you prefer the PyTorch stack.
+# CPU-only torch (much smaller):  pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers>=3.0
