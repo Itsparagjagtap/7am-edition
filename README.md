@@ -198,25 +198,32 @@ that worked, items found, stale items skipped and the errors.
 
 ---
 
-## Running it automatically (optional)
+## Running it automatically
 
-- **On this Windows PC (set up):** Windows Task Scheduler has two tasks:
-  - **"7AM Edition - fetch news"** runs `7am_edition.py` hidden every day at 07:00. If the PC was off, it
-    runs as soon as the PC is on.
-  - **"7AM Edition - website"** starts the site at http://localhost:3000 when you log in.
+The daily edition runs **on GitHub's servers**, so no PC needs to be on.
 
-  The running site picks up each new day's data within a minute, with no restart. Logs are in
-  `data/logs/pipeline.log`, and the last run's summary is in `data/last_run.json`. To remove the tasks:
-  `Unregister-ScheduledTask -TaskName "7AM Edition*" -Confirm:$false`.
-- **Any OS, without Task Scheduler:** `python -m pipeline.scheduler` runs it every day at `RUN_HOUR` (7)
-  in `TIMEZONE` (Asia/Kolkata).
-- **Free cloud (your PC can be off):** `.github/workflows/daily.yml` runs at `0 1 * * *` UTC (06:30 IST).
-  It runs `python -m pipeline.run` with no LLM, then `python scripts/deploy_vercel.py` uploads `web/`
-  (code plus today's edition) to Vercel, which builds the site and serves it on the custom domain.
-  The edition files are deployed, not committed; only `source_report.csv` is committed each day.
-  The model, database and feed caches are kept between runs with `actions/cache`.
+- **`.github/workflows/daily.yml`** runs every day at 05:50 IST (`20 0 * * *` UTC). It runs
+  `python -m pipeline.run` with no LLM, then `python scripts/deploy_vercel.py` uploads `web/` (code plus
+  today's edition) to Vercel, which builds the site and serves it on the custom domain. A run takes
+  ~30–35 minutes.
+  - **Backup run at 07:20 IST** (`50 1 * * *`). GitHub sometimes starts scheduled runs late or skips them.
+    The backup first checks for today's `Source report <date>` commit, which only a successful run
+    makes. If the commit is there, the backup stops in a few seconds; if not, it does the full run.
+  - The edition files are deployed, not committed. Only `source_report.csv` is committed each day.
+    The model, database and feed caches are kept between runs with `actions/cache`.
+  - To run it by hand: Actions → 7AM Edition → **Run workflow** (always runs). Don't use *Re-run jobs* on
+    an old failed run: it replays that run's original workflow file, not the current one.
 
-  GitHub's scheduled runs can start 10–30 minutes late. Use *Run workflow* to trigger one by hand.
+Running it on a PC instead (not needed with the above):
+
+- **Windows Task Scheduler:** the task "7AM Edition - fetch news" runs `7am_edition.py` hidden at 07:00.
+  It's disabled on this PC because GitHub does the daily run (`Enable-ScheduledTask -TaskName "7AM Edition
+  - fetch news"` turns it back on). A sleeping PC only wakes for it if *Allow wake timers* is *Enable* in
+  the power plan; otherwise it runs at the next login. "7AM Edition - website" starts the local site at
+  http://localhost:3000 at login. Logs are in `data/logs/pipeline.log`, and the last run's summary is in
+  `data/last_run.json`.
+- **Any OS:** `python -m pipeline.scheduler` runs it every day at `RUN_HOUR` (7) in `TIMEZONE`
+  (Asia/Kolkata).
 
 ## Deploy for free (GitHub + Vercel)
 

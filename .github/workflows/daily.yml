@@ -11,8 +11,11 @@ name: 7AM Edition
 
 on:
   schedule:
-    - cron: "0 1 * * *"   # 01:00 UTC = 06:30 IST → takes ~20 min, so the edition is live by 7 AM
-  workflow_dispatch: {}
+    # Not on the hour: GitHub delays, and under load drops, scheduled runs at :00.
+    # A run takes ~30-35 min and GitHub often starts it 10-30 min late.
+    - cron: "20 0 * * *"   # 05:50 IST: the daily run
+    - cron: "50 1 * * *"   # 07:20 IST: backup, does nothing if today's edition is already published
+  workflow_dispatch: {}    # "Run workflow" button: always runs
 
 permissions:
   contents: write
@@ -22,7 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A successful run ends with the commit "Source report <today>", so its presence means today's
+  # edition is live. Runs one at a time (concurrency above), so the backup sees the first run's result.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.today.outputs.published }}
+    steps:
+      - id: today
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=Asia/Kolkata date '+%F')
+          since=$(date -u -d "$today 00:00 +0530" '+%Y-%m-%dT%H:%M:%SZ')
+          if gh api "repos/${{ github.repository }}/commits?sha=${{ github.event.repository.default_branch }}&since=$since&per_page=100" \
+               --jq '.[].commit.message' | grep -qxF "Source report $today"; then
+            echo "Today's edition ($today) is already published."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Today's edition ($today) is not published yet."
+          fi
+
   run:
+    needs: check
+    if: github.event_name != 'schedule' || needs.check.outputs.published != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -64,15 +90,13 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: python scripts/deploy_vercel.py
 
-      # a tiny daily commit: lets you see which papers worked, and keeps GitHub's schedule active
+      # a tiny daily commit: shows which papers worked, and marks today's edition as published
       - name: Save today's source report
         run: |
           git config user.name "7am-edition-bot"
           git config user.email "7am-edition-bot@users.noreply.github.com"
           git add source_report.csv
-          if git diff --cached --quiet; then
-            echo "No change"
-          else
-            git commit -m "Source report $(TZ=Asia/Kolkata date '+%F')"
-            git push
-          fi
+          # always commit, even when the report is unchanged: the "check" job looks for this commit
+          git commit --allow-empty -m "Source report $(TZ=Asia/Kolkata date '+%F')"
+          git pull --rebase --quiet   # in case something was pushed while this run was working
+          git push

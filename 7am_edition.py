@@ -38,12 +38,22 @@ def ensure_venv() -> None:
     sys.exit(subprocess.call([str(VENV_PY), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 
+def keep_awake() -> None:
+    """Stop Windows from sleeping mid-run. The first run of a day takes ~30 min (every new article is
+    embedded), longer than the idle-sleep timer; released automatically when the process exits."""
+    if os.name == "nt":
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+
+
 def fetch_all() -> dict:
     import asyncio
 
     from pipeline.config import load_settings, setup_logging
     from pipeline.run import print_summary, run_pipeline
 
+    keep_awake()
     settings = load_settings(llm_provider="none")
     setup_logging(settings)
     stats = asyncio.run(run_pipeline(settings, samples=0))
