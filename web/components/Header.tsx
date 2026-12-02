@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoonIcon, SunIcon } from "./Icons";
-import { LiveCount } from "./LiveCount";
+import { LiveBadge, LiveLine, useLiveCount } from "./LiveCount";
 import { usePrefs } from "./Providers";
 import { Tr } from "./Tr";
 import { LANG_LABEL, TOGGLE_LABEL, UI, type Tri } from "@/lib/i18n";
@@ -43,19 +43,23 @@ function LangToggle() {
 export function Header() {
   const { theme, toggleTheme } = usePrefs();
   const pathname = usePathname();
+  const live = useLiveCount();
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 sm:px-6">
-        <Link href="/" className="group flex items-baseline gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-accent">
-          <span className="whitespace-nowrap font-serif text-[22px] font-bold leading-none tracking-tight text-ink sm:text-[30px]">
-            <span className="text-amber-700 dark:text-amber-400">7AM</span> Edition
-          </span>
-          <span className="hidden text-[12.5px] font-medium text-faint md:inline">English · हिंदी · मराठी</span>
-          <span className="sr-only">— home</span>
-        </Link>
+        <div className="min-w-0">
+          <Link href="/" className="group flex items-baseline gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-accent">
+            <span className="whitespace-nowrap font-serif text-[22px] font-bold leading-none tracking-tight text-ink sm:text-[30px]">
+              <span className="text-amber-700 dark:text-amber-400">7AM</span> Edition
+            </span>
+            <span className="hidden text-[12.5px] font-medium text-faint md:inline">English · हिंदी · मराठी</span>
+            <span className="sr-only">— home</span>
+          </Link>
+          <LiveLine live={live} />
+        </div>
         <div className="flex items-center gap-2">
-          <LiveCount />
+          <LiveBadge live={live} />
           <LangToggle />
           <button
             type="button"

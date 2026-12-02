@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Tr } from "./Tr";
-import { liveNow, num } from "@/lib/i18n";
+import { liveNow } from "@/lib/i18n";
 
 const BEAT_MS = 60_000; // the server counts a tab as live for 150 s after its last heartbeat
 const K_ID = "7am.live";
@@ -25,8 +25,11 @@ function tabId(): string {
   }
 }
 
-/** "● 12 reading now": people with the site open right now (see app/api/live/route.ts). */
-export function LiveCount() {
+/**
+ * How many people have the site open right now (see app/api/live/route.ts); null = don't show anything.
+ * Call it once per page (the Header does) and pass the number to LiveBadge / LiveLine.
+ */
+export function useLiveCount(): number | null {
   const [live, setLive] = useState<number | null>(null);
 
   useEffect(() => {
@@ -90,19 +93,36 @@ export function LiveCount() {
     };
   }, []);
 
+  return live;
+}
+
+function Dot() {
+  return (
+    <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
+      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+    </span>
+  );
+}
+
+/** Larger screens: a pill in the header's top-right corner. */
+export function LiveBadge({ live }: { live: number | null }) {
   if (live === null) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-muted shadow-sm">
-      <span aria-hidden="true" className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-      </span>
-      <span aria-hidden="true" className="sm:hidden">
-        <Tr t={num(live)} />
-      </span>
-      <span className="sr-only sm:not-sr-only">
-        <Tr t={liveNow(live)} />
-      </span>
+    <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-card px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-muted shadow-sm sm:inline-flex">
+      <Dot />
+      <Tr t={liveNow(live)} />
+    </span>
+  );
+}
+
+/** Phones: a small line under the site name; the top row has no room for the pill. */
+export function LiveLine({ live }: { live: number | null }) {
+  if (live === null) return null;
+  return (
+    <span className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold leading-none tabular-nums text-muted sm:hidden">
+      <Dot />
+      <Tr t={liveNow(live)} />
     </span>
   );
 }

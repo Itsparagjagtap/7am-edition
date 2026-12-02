@@ -77,10 +77,6 @@ export function liveNow(n: number): Tri {
   return { en: `${n} reading now`, hi: `${n} अभी पढ़ रहे हैं`, mr: `${toMr(n)} आत्ता वाचत आहेत` };
 }
 
-export function num(n: number): Tri {
-  return { en: String(n), hi: String(n), mr: toMr(n) };
-}
-
 export function articlesToday(n: number): Tri {
   return { en: `${n} today`, hi: `आज ${n}`, mr: `आज ${toMr(n)}` };
 }
