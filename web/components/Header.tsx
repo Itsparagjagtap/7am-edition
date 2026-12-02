@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoonIcon, SunIcon } from "./Icons";
+import { LiveCount } from "./LiveCount";
 import { usePrefs } from "./Providers";
 import { Tr } from "./Tr";
 import { LANG_LABEL, TOGGLE_LABEL, UI, type Tri } from "@/lib/i18n";
@@ -54,6 +55,7 @@ export function Header() {
           <span className="sr-only">— home</span>
         </Link>
         <div className="flex items-center gap-2">
+          <LiveCount />
           <LangToggle />
           <button
             type="button"

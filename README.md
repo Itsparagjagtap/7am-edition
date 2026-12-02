@@ -237,6 +237,15 @@ Running it on a PC instead (not needed with the above):
    - `VERCEL_PROJECT_ID`: the project id (`projectId` in the same file).
 4. Run the workflow once by hand (Actions → 7AM Edition → Run workflow). After that it runs every morning.
 
+**Live reader count (optional, free).** The header shows "● 12 reading now". Each open tab checks in
+every 60 s, and a tab not seen for 150 s stops counting. A closed or hidden tab leaves at once. The count
+needs an Upstash Redis store on the free plan (no credit card; 500K commands a month, about 2 per
+reader-minute, so ~230,000 reader-minutes a month). In the Vercel project, open **Storage**, add **Upstash
+for Redis** on the **Free** plan and connect it to the project. Vercel adds the `KV_REST_API_*` (or
+`UPSTASH_REDIS_REST_*`) variables itself, and the next deploy picks them up. Without the store, or if
+the monthly quota runs out, the badge simply doesn't appear. Code: `web/app/api/live/route.ts` and
+`web/components/LiveCount.tsx`.
+
 `scripts/deploy_vercel.py` calls Vercel's REST API directly, using only the Python standard library.
 It does not use the Vercel CLI, because the CLI rejects team-scoped tokens with "User not found". To
 publish from your own PC, set the three variables above and run `python scripts/deploy_vercel.py`
