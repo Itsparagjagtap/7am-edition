@@ -9,13 +9,23 @@
 #   VERCEL_PROJECT_ID  from web/.vercel/project.json ("projectId")
 name: 7AM Edition
 
+# What starts it each morning:
+#   1. Vercel's cron (web/vercel.json → web/app/api/cron/daily/route.ts) between 05:30 and 06:29 IST,
+#      backup 07:30-08:29 IST. It starts this workflow through the API with only_if_needed=true.
+#      This is the reliable trigger: GitHub's own schedule below often starts hours late, or not at all.
+#   2. GitHub's schedule, kept as a further backup. Every automatic start skips the work if today's
+#      edition is already published.
+#   3. The "Run workflow" button: always runs.
 on:
   schedule:
-    # Not on the hour: GitHub delays, and under load drops, scheduled runs at :00.
-    # A run takes ~30-35 min and GitHub often starts it 10-30 min late.
-    - cron: "20 0 * * *"   # 05:50 IST: the daily run
-    - cron: "50 1 * * *"   # 07:20 IST: backup, does nothing if today's edition is already published
-  workflow_dispatch: {}    # "Run workflow" button: always runs
+    - cron: "20 0 * * *"   # 05:50 IST
+    - cron: "50 1 * * *"   # 07:20 IST
+  workflow_dispatch:
+    inputs:
+      only_if_needed:
+        description: "Skip if today's edition is already published (the Vercel timer sets this)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,8 +48,12 @@ jobs:
         run: |
           today=$(TZ=Asia/Kolkata date '+%F')
           since=$(date -u -d "$today 00:00 +0530" '+%Y-%m-%dT%H:%M:%SZ')
-          if gh api "repos/${{ github.repository }}/commits?sha=${{ github.event.repository.default_branch }}&since=$since&per_page=100" \
-               --jq '.[].commit.message' | grep -qxF "Source report $today"; then
+          # github.ref_name is the branch for schedule and dispatch events alike (a schedule event has no
+          # repository payload). Messages are read into a variable first: piping into grep -q can make the
+          # pipeline fail with SIGPIPE under pipefail even when the commit is found.
+          messages=$(gh api "repos/${{ github.repository }}/commits?sha=${{ github.ref_name }}&since=$since&per_page=100" \
+                       --jq '.[].commit.message') || messages=""
+          if grep -qxF "Source report $today" <<<"$messages"; then
             echo "Today's edition ($today) is already published."
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
@@ -48,7 +62,8 @@ jobs:
 
   run:
     needs: check
-    if: github.event_name != 'schedule' || needs.check.outputs.published != 'true'
+    # runs when started by hand, or when today's edition isn't published yet
+    if: (github.event_name == 'workflow_dispatch' && !inputs.only_if_needed) || needs.check.outputs.published != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

@@ -202,17 +202,30 @@ that worked, items found, stale items skipped and the errors.
 
 The daily edition runs **on GitHub's servers**, so no PC needs to be on.
 
-- **`.github/workflows/daily.yml`** runs every day at 05:50 IST (`20 0 * * *` UTC). It runs
-  `python -m pipeline.run` with no LLM, then `python scripts/deploy_vercel.py` uploads `web/` (code plus
-  today's edition) to Vercel, which builds the site and serves it on the custom domain. A run takes
-  ~30–35 minutes.
-  - **Backup run at 07:20 IST** (`50 1 * * *`). GitHub sometimes starts scheduled runs late or skips them.
-    The backup first checks for today's `Source report <date>` commit, which only a successful run
-    makes. If the commit is there, the backup stops in a few seconds; if not, it does the full run.
-  - The edition files are deployed, not committed. Only `source_report.csv` is committed each day.
-    The model, database and feed caches are kept between runs with `actions/cache`.
-  - To run it by hand: Actions → 7AM Edition → **Run workflow** (always runs). Don't use *Re-run jobs* on
-    an old failed run: it replays that run's original workflow file, not the current one.
+- **`.github/workflows/daily.yml`** does the work. It runs `python -m pipeline.run` with no LLM, then
+  `python scripts/deploy_vercel.py` uploads `web/` (code plus today's edition) to Vercel, which builds
+  the site and serves it on the custom domain. A run takes ~30–35 minutes. The edition files are
+  deployed, not committed. Only `source_report.csv` is committed each day, as `Source report <date>`,
+  and that commit marks today's edition as published. The model, database and feed caches are kept
+  between runs with `actions/cache`.
+- **What starts it: Vercel's cron.** GitHub's own `schedule` trigger is unreliable: runs often start hours
+  late or not at all, while a run started through GitHub's API starts at once. So `web/vercel.json`
+  calls `/api/cron/daily` every day between 05:30 and 06:29 IST, and again between 07:30 and 08:29 IST
+  as a backup (the Hobby plan fires within the scheduled hour). The route starts the workflow through
+  the API, unless the site already shows today's edition. Setup, once, in Vercel → project → **Settings →
+  Environment Variables** (Production):
+  - `CRON_SECRET`: any long random text of letters and digits. Vercel sends it with each cron call, and
+    the route refuses calls without it.
+  - `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub token (github.com → Settings → Developer settings →
+    Fine-grained tokens), for this repository only, with **Actions: Read and write**. It expires; make a
+    new one before the date GitHub shows.
+
+  Environment variables apply from the next deploy on. Check runs under Vercel → project → Logs (search
+  "daily cron").
+- **Backups:** GitHub's schedule still runs at 05:50 and 07:20 IST. Every automatic start first looks for
+  today's `Source report` commit and stops in seconds if it's there.
+- **By hand:** Actions → 7AM Edition → **Run workflow** (always runs). Don't use *Re-run jobs* on an old
+  failed run: it replays that run's original workflow file, not the current one.
 
 Running it on a PC instead (not needed with the above):
 
